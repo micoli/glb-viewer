@@ -28,10 +28,10 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/copyCss.mjs",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/copyCss.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "prepare": "npm run build"
+    "release": "sh scripts/release.sh"
   },
   "peerDependencies": {
     "three": ">=0.180.0",
