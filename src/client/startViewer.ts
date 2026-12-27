@@ -1,6 +1,7 @@
 import type { CatalogModel } from '../catalog.ts'
 import type { ViewerLook } from '../look.ts'
 import { bindCollapsible } from './collapsible.ts'
+import { listedModels } from './listedModels.ts'
 import type { LoadedModel, LoadModels } from './loadModels.ts'
 import { describeModel } from './modelStats.ts'
 import { ViewerScene } from './viewerScene.ts'
@@ -58,8 +59,7 @@ export function startViewer({ look, loadModels }: ViewerOptions): Viewer {
   }
 
   function renderList() {
-    const query = filter.value.trim().toLowerCase()
-    list.replaceChildren(...catalog.filter(({ key }) => key.toLowerCase().includes(query)).map(({ key }) => modelItem(key)))
+    list.replaceChildren(...listedModels(catalog, filter.value, selected).map(({ key }) => modelItem(key)))
   }
 
   function renderTones(models: CatalogModel[]) {

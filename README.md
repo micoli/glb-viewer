@@ -9,7 +9,7 @@ A viewer for the GLB models of a project, run by [Vite](https://vite.dev). It li
 ## Install
 
 ```bash
-npm install --save-dev git+https://github.com/micoli/glb-viewer.git#v0.1.1
+npm install --save-dev git+https://github.com/micoli/glb-viewer.git#v0.1.2
 ```
 
 Install a tag, not a branch: only the tags hold the built `dist`, so the package needs no install script and works with `npm ci --ignore-scripts`. `three` and `vite` are peer dependencies.
