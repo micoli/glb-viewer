@@ -2,14 +2,16 @@
 
 A viewer for the GLB models of a project, run by [Vite](https://vite.dev). It lists the models, shows one or several side by side, plays their clips and reloads them as soon as a file is written, so an export from Blender or a generator shows up at once.
 
-- Selection kept in the URL: `http://localhost:5190/#props/lamp,props/barrel`.
+- Selection and filter kept in the URL: `http://localhost:5190/?filter=%5Eprops#props/lamp,props/barrel`.
+- Filter by regular expression; the selected models stay listed. Select all the matches, or none.
+- Side list and controls resized by dragging their edge, and collapsed by dragging it to the border.
 - Shadows, grid, skeleton, animation clips, texture tones and an optional second lighting.
 - Triangle count and size of each model.
 
 ## Install
 
 ```bash
-npm install --save-dev git+https://github.com/micoli/glb-viewer.git#v0.1.2
+npm install --save-dev git+https://github.com/micoli/glb-viewer.git#v0.1.3
 ```
 
 Install a tag, not a branch: only the tags hold the built `dist`, so the package needs no install script and works with `npm ci --ignore-scripts`. `three` and `vite` are peer dependencies.

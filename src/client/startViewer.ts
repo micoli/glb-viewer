@@ -2,8 +2,11 @@ import type { CatalogModel } from '../catalog.ts'
 import type { ViewerLook } from '../look.ts'
 import { bindCollapsible } from './collapsible.ts'
 import { listedModels } from './listedModels.ts'
+import { modelFilter } from './modelFilter.ts'
 import type { LoadedModel, LoadModels } from './loadModels.ts'
 import { describeModel } from './modelStats.ts'
+import { bindResizable } from './resizable.ts'
+import { readUrlState, writeUrlState } from './urlState.ts'
 import { ViewerScene } from './viewerScene.ts'
 
 export interface ViewerOptions {
@@ -19,8 +22,6 @@ const element = <T extends HTMLElement>(id: string) => document.getElementById(i
 
 const fetchCatalog = async (): Promise<CatalogModel[]> => (await fetch('/api/models')).json()
 
-const readSelection = () => new Set(location.hash.slice(1).split(',').filter(Boolean).map(decodeURIComponent))
-
 export function startViewer({ look, loadModels }: ViewerOptions): Viewer {
   const list = element<HTMLUListElement>('models')
   const filter = element<HTMLInputElement>('filter')
@@ -31,19 +32,38 @@ export function startViewer({ look, loadModels }: ViewerOptions): Viewer {
   const scene = new ViewerScene(element<HTMLCanvasElement>('canvas'), look)
 
   let catalog: CatalogModel[] = []
-  let selected = readSelection()
+  const initial = readUrlState(location.href)
+  let selected = initial.selected
+  filter.value = initial.filter
   let tone: string | undefined
   let refitOnNextShow = true
   let latestShow = 0
 
-  const saveSelection = () => history.replaceState(null, '', `#${[...selected].map(encodeURIComponent).join(',')}`)
+  const saveUrl = () => history.replaceState(null, '', writeUrlState(location.href, { filter: filter.value, selected }))
 
   const toggleModel = (key: string, checked: boolean) => {
     if (checked) selected.add(key)
     else selected.delete(key)
-    saveSelection()
+    applySelection()
+  }
+
+  const applySelection = () => {
+    saveUrl()
     refitOnNextShow = true
     void showSelection()
+  }
+
+  const selectListed = () => {
+    const { matches } = modelFilter(filter.value)
+    for (const { key } of catalog) if (matches(key)) selected.add(key)
+    renderList()
+    applySelection()
+  }
+
+  const selectNone = () => {
+    selected.clear()
+    renderList()
+    applySelection()
   }
 
   const modelItem = (key: string) => {
@@ -59,7 +79,9 @@ export function startViewer({ look, loadModels }: ViewerOptions): Viewer {
   }
 
   function renderList() {
-    list.replaceChildren(...listedModels(catalog, filter.value, selected).map(({ key }) => modelItem(key)))
+    const current = modelFilter(filter.value)
+    filter.setAttribute('aria-invalid', String(!current.valid))
+    list.replaceChildren(...listedModels(catalog, current, selected).map(({ key }) => modelItem(key)))
   }
 
   function renderTones(models: CatalogModel[]) {
@@ -116,9 +138,16 @@ export function startViewer({ look, loadModels }: ViewerOptions): Viewer {
     element('alternate-control').hidden = false
     element('alternate-label').textContent = look.alternate.label
   }
-  bindCollapsible('models', element<HTMLButtonElement>('toggle-models'))
-  bindCollapsible('controls', element<HTMLButtonElement>('toggle-controls'))
-  filter.addEventListener('input', renderList)
+  for (const panel of ['models', 'controls'] as const) {
+    const setCollapsed = bindCollapsible(panel, element<HTMLButtonElement>(`toggle-${panel}`))
+    bindResizable(panel, element(`resize-${panel}`), setCollapsed)
+  }
+  filter.addEventListener('input', () => {
+    saveUrl()
+    renderList()
+  })
+  element('select-all').addEventListener('click', selectListed)
+  element('select-none').addEventListener('click', selectNone)
   clipSelect.addEventListener('change', () => scene.playClip(clipSelect.value))
   toneSelect.addEventListener('change', () => {
     tone = toneSelect.value

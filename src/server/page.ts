@@ -7,11 +7,17 @@ export const renderPage = (title: string, entry: string): string => `<!doctype h
 </head>
 <body>
 <aside id="models-panel">
-  <input id="filter" type="search" placeholder="Filter models" autocomplete="off" />
+  <input id="filter" type="search" placeholder="Filter models (regex)" autocomplete="off" spellcheck="false" />
+  <div id="selection">
+    <button id="select-all" type="button">Select all</button>
+    <button id="select-none" type="button">Select none</button>
+  </div>
   <ul id="models"></ul>
 </aside>
+<div id="resize-models" class="resizer" role="separator" aria-orientation="vertical" aria-label="Resize models" tabindex="0"></div>
 <main>
   <div id="stage"><canvas id="canvas"></canvas><button id="toggle-models" type="button" aria-controls="models-panel" aria-expanded="true"></button></div>
+  <div id="resize-controls" class="resizer" role="separator" aria-orientation="horizontal" aria-label="Resize controls" tabindex="0"></div>
   <footer>
     <button id="toggle-controls" type="button" aria-controls="controls" aria-expanded="true"></button>
     <div id="controls">

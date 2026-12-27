@@ -1,4 +1,4 @@
-type Panel = 'models' | 'controls'
+export type Panel = 'models' | 'controls'
 
 const readCollapsed = (panel: Panel): boolean => {
   try {
@@ -23,9 +23,10 @@ export function bindCollapsible(panel: Panel, button: HTMLButtonElement) {
     button.setAttribute('aria-expanded', String(!collapsed))
   }
   apply(readCollapsed(panel))
-  button.addEventListener('click', () => {
-    const collapsed = document.body.dataset[panel] !== 'collapsed'
+  const setCollapsed = (collapsed: boolean) => {
     writeCollapsed(panel, collapsed)
     apply(collapsed)
-  })
+  }
+  button.addEventListener('click', () => setCollapsed(document.body.dataset[panel] !== 'collapsed'))
+  return setCollapsed
 }
