@@ -1,12 +1,12 @@
 import type { CatalogModel } from '../catalog.ts'
 import type { ViewerLook } from '../look.ts'
 import { bindCollapsible } from './collapsible.ts'
-import { listedModels } from './listedModels.ts'
+import { addTerms, removeTerms, selectedKeys } from './filterTerms.ts'
 import { modelFilter } from './modelFilter.ts'
 import type { LoadedModel, LoadModels } from './loadModels.ts'
 import { describeModel } from './modelStats.ts'
 import { bindResizable } from './resizable.ts'
-import { readUrlState, writeUrlState } from './urlState.ts'
+import { readFilter, writeFilter } from './urlState.ts'
 import { ViewerScene } from './viewerScene.ts'
 
 export interface ViewerOptions {
@@ -32,38 +32,41 @@ export function startViewer({ look, loadModels }: ViewerOptions): Viewer {
   const scene = new ViewerScene(element<HTMLCanvasElement>('canvas'), look)
 
   let catalog: CatalogModel[] = []
-  const initial = readUrlState(location.href)
-  let selected = initial.selected
-  filter.value = initial.filter
+  filter.value = readFilter(location.href)
+  let selected = new Set<string>()
   let tone: string | undefined
   let refitOnNextShow = true
   let latestShow = 0
 
-  const saveUrl = () => history.replaceState(null, '', writeUrlState(location.href, { filter: filter.value, selected }))
+  const catalogKeys = () => catalog.map(({ key }) => key)
 
-  const toggleModel = (key: string, checked: boolean) => {
-    if (checked) selected.add(key)
-    else selected.delete(key)
-    applySelection()
+  // Reads the selection from the filter again, and tells whether it changed.
+  const syncSelection = () => {
+    history.replaceState(null, '', writeFilter(location.href, filter.value))
+    const next = selectedKeys(filter.value, catalogKeys())
+    const changed = next.size !== selected.size || [...next].some((key) => !selected.has(key))
+    selected = next
+    if (changed) refitOnNextShow = true
+    return changed
   }
 
-  const applySelection = () => {
-    saveUrl()
-    refitOnNextShow = true
-    void showSelection()
+  const writeQuery = (query: string) => {
+    filter.value = query
+    if (syncSelection()) void showSelection()
   }
+
+  // The list is left as it is, so several models can be checked in a row.
+  const toggleModel = (key: string, checked: boolean) => writeQuery((checked ? addTerms : removeTerms)(filter.value, [key]))
 
   const selectListed = () => {
     const { matches } = modelFilter(filter.value)
-    for (const { key } of catalog) if (matches(key)) selected.add(key)
+    writeQuery(addTerms(filter.value, catalogKeys().filter(matches)))
     renderList()
-    applySelection()
   }
 
   const selectNone = () => {
-    selected.clear()
+    writeQuery(removeTerms(filter.value, [...selected]))
     renderList()
-    applySelection()
   }
 
   const modelItem = (key: string) => {
@@ -81,7 +84,7 @@ export function startViewer({ look, loadModels }: ViewerOptions): Viewer {
   function renderList() {
     const current = modelFilter(filter.value)
     filter.setAttribute('aria-invalid', String(!current.valid))
-    list.replaceChildren(...listedModels(catalog, current, selected).map(({ key }) => modelItem(key)))
+    list.replaceChildren(...catalogKeys().filter(current.matches).map(modelItem))
   }
 
   function renderTones(models: CatalogModel[]) {
@@ -124,7 +127,7 @@ export function startViewer({ look, loadModels }: ViewerOptions): Viewer {
 
   async function refresh() {
     catalog = await fetchCatalog()
-    selected = new Set([...selected].filter((key) => catalog.some((model) => model.key === key)))
+    selected = selectedKeys(filter.value, catalogKeys())
     renderList()
     await showSelection()
   }
@@ -143,8 +146,9 @@ export function startViewer({ look, loadModels }: ViewerOptions): Viewer {
     bindResizable(panel, element(`resize-${panel}`), setCollapsed)
   }
   filter.addEventListener('input', () => {
-    saveUrl()
+    const changed = syncSelection()
     renderList()
+    if (changed) void showSelection()
   })
   element('select-all').addEventListener('click', selectListed)
   element('select-none').addEventListener('click', selectNone)

@@ -43,6 +43,32 @@ aside {
 #resize-controls {
   cursor: row-resize;
 }
+.edge {
+  display: grid;
+  position: relative;
+  z-index: 1;
+}
+.toggle {
+  position: absolute;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+#toggle-models {
+  top: 50%;
+  left: 0;
+  width: 14px;
+  height: 44px;
+  translate: 0 -50%;
+}
+#toggle-controls {
+  bottom: 0;
+  left: 50%;
+  width: 44px;
+  height: 14px;
+  translate: -50% 0;
+}
 #filter {
   margin: 8px;
   padding: 6px 8px;
@@ -116,12 +142,6 @@ body[data-models="collapsed"] {
 body[data-models="collapsed"] aside {
   display: none;
 }
-#toggle-models {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 1;
-}
 footer {
   gap: 8px;
   height: var(--controls-height, auto);
@@ -131,7 +151,7 @@ footer {
   overflow: hidden;
 }
 body[data-controls="collapsed"] footer {
-  height: auto;
+  display: none;
 }
 #controls {
   display: flex;
@@ -143,9 +163,6 @@ body[data-controls="collapsed"] footer {
   min-width: 0;
   max-height: 100%;
   overflow: auto;
-}
-body[data-controls="collapsed"] #controls {
-  display: none;
 }
 #info {
   max-height: var(--controls-height, 5.6em);

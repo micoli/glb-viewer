@@ -1,20 +1,11 @@
-export interface UrlState {
-  filter: string
-  selected: Set<string>
-}
+export const readFilter = (href: string): string => new URL(href).searchParams.get('filter') ?? ''
 
-export const readUrlState = (href: string): UrlState => {
-  const url = new URL(href)
-  return {
-    filter: url.searchParams.get('filter') ?? '',
-    selected: new Set(url.hash.slice(1).split(',').filter(Boolean).map(decodeURIComponent)),
-  }
-}
-
-export const writeUrlState = (href: string, { filter, selected }: UrlState): string => {
+export const writeFilter = (href: string, filter: string): string => {
   const url = new URL(href)
   if (filter) url.searchParams.set('filter', filter)
   else url.searchParams.delete('filter')
-  url.hash = [...selected].map(encodeURIComponent).join(',')
+  url.hash = ''
+  // Left readable: the alternatives are what the URL is shared for.
+  url.search = url.search.replaceAll('%7C', '|')
   return url.href
 }

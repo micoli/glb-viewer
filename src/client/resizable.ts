@@ -8,18 +8,32 @@ export function bindResizable(panel: Panel, handle: HTMLElement, setCollapsed: (
   const property = horizontal ? '--models-width' : '--controls-height'
   const storageKey = `glb-viewer:${panel}:size`
 
-  const apply = (size: number) => document.body.style.setProperty(property, `${size}px`)
+  // Without a size, the panel takes its default one.
+  const apply = (size: number | undefined) => {
+    if (size === undefined) document.body.style.removeProperty(property)
+    else document.body.style.setProperty(property, `${size}px`)
+  }
 
-  const resize = (wanted: number) => {
-    const size = panelSize(panel, wanted, horizontal ? innerWidth : innerHeight)
-    setCollapsed(size === undefined)
-    if (size === undefined) return
-    apply(size)
+  const store = (size: number | undefined) => {
     try {
-      localStorage.setItem(storageKey, String(size))
+      if (size === undefined) localStorage.removeItem(storageKey)
+      else localStorage.setItem(storageKey, String(size))
     } catch {
       // The size then simply resets on the next load.
     }
+  }
+
+  const appliedSize = () => Number.parseFloat(document.body.style.getPropertyValue(property)) || undefined
+
+  let sizeBeforeDrag: number | undefined
+
+  // A panel dragged shut keeps the size it had, to reopen with it.
+  const resize = (wanted: number) => {
+    const size = panelSize(panel, wanted, horizontal ? innerWidth : innerHeight)
+    setCollapsed(size === undefined)
+    const kept = size ?? sizeBeforeDrag
+    apply(kept)
+    store(kept)
   }
 
   const currentSize = () => {
@@ -36,6 +50,7 @@ export function bindResizable(panel: Panel, handle: HTMLElement, setCollapsed: (
 
   handle.addEventListener('pointerdown', (event) => {
     event.preventDefault()
+    sizeBeforeDrag = appliedSize()
     handle.setPointerCapture(event.pointerId)
   })
   handle.addEventListener('pointermove', (event) => {
@@ -47,6 +62,7 @@ export function bindResizable(panel: Panel, handle: HTMLElement, setCollapsed: (
     if (event.key !== grow && event.key !== shrink) return
     event.preventDefault()
     if (event.key === grow && document.body.dataset[panel] === 'collapsed') return setCollapsed(false)
+    sizeBeforeDrag = appliedSize()
     resize(currentSize() + (event.key === grow ? keyStep : -keyStep))
   })
 }

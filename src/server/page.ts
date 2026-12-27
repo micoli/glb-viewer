@@ -14,12 +14,17 @@ export const renderPage = (title: string, entry: string): string => `<!doctype h
   </div>
   <ul id="models"></ul>
 </aside>
-<div id="resize-models" class="resizer" role="separator" aria-orientation="vertical" aria-label="Resize models" tabindex="0"></div>
+<div id="edge-models" class="edge">
+  <div id="resize-models" class="resizer" role="separator" aria-orientation="vertical" aria-label="Resize models" tabindex="0"></div>
+  <button id="toggle-models" class="toggle" type="button" aria-controls="models-panel" aria-expanded="true"></button>
+</div>
 <main>
-  <div id="stage"><canvas id="canvas"></canvas><button id="toggle-models" type="button" aria-controls="models-panel" aria-expanded="true"></button></div>
-  <div id="resize-controls" class="resizer" role="separator" aria-orientation="horizontal" aria-label="Resize controls" tabindex="0"></div>
+  <div id="stage"><canvas id="canvas"></canvas></div>
+  <div id="edge-controls" class="edge">
+    <div id="resize-controls" class="resizer" role="separator" aria-orientation="horizontal" aria-label="Resize controls" tabindex="0"></div>
+    <button id="toggle-controls" class="toggle" type="button" aria-controls="controls" aria-expanded="true"></button>
+  </div>
   <footer>
-    <button id="toggle-controls" type="button" aria-controls="controls" aria-expanded="true"></button>
     <div id="controls">
     <label id="tone-control" hidden>Tone <select id="tone"></select></label>
     <label>Clip <select id="clip" disabled></select></label>
