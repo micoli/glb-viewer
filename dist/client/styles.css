@@ -1,0 +1,157 @@
+:root {
+  color-scheme: dark;
+  font:
+    13px / 1.4 system-ui,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: var(--models-width, 280px) 5px 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  background: #1b1f27;
+  color: #dde3ee;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#selection {
+  display: flex;
+  gap: 8px;
+  margin: 0 8px 8px;
+}
+#filter[aria-invalid="true"] {
+  border-color: #d9605a;
+}
+.resizer {
+  background: #2f3643;
+  touch-action: none;
+}
+.resizer:hover,
+.resizer:focus-visible {
+  background: #5b7cc4;
+}
+#resize-models {
+  cursor: col-resize;
+}
+#resize-controls {
+  cursor: row-resize;
+}
+#filter {
+  margin: 8px;
+  padding: 6px 8px;
+  border: 1px solid #3a4352;
+  border-radius: 4px;
+  background: #11141a;
+  color: inherit;
+}
+#models {
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+  overflow-y: auto;
+}
+#models label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 10px;
+  cursor: pointer;
+  word-break: break-all;
+}
+#models label:hover {
+  background: #262c38;
+}
+main {
+  display: grid;
+  grid-template-rows: 1fr 5px auto;
+  min-width: 0;
+  min-height: 0;
+}
+#stage {
+  position: relative;
+  min-height: 0;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  padding: 8px 12px;
+}
+footer label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+select,
+button {
+  padding: 3px 8px;
+  border: 1px solid #3a4352;
+  border-radius: 4px;
+  background: #262c38;
+  color: inherit;
+}
+#info {
+  margin-left: auto;
+  opacity: 0.7;
+  white-space: pre;
+}
+body[data-models="collapsed"] {
+  grid-template-columns: 5px 1fr;
+}
+body[data-models="collapsed"] aside {
+  display: none;
+}
+#toggle-models {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+}
+footer {
+  gap: 8px;
+  height: var(--controls-height, auto);
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  min-height: 0;
+  overflow: hidden;
+}
+body[data-controls="collapsed"] footer {
+  height: auto;
+}
+#controls {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  align-content: flex-start;
+  min-width: 0;
+  max-height: 100%;
+  overflow: auto;
+}
+body[data-controls="collapsed"] #controls {
+  display: none;
+}
+#info {
+  max-height: var(--controls-height, 5.6em);
+  overflow: auto;
+}
+
+[hidden] {
+  display: none !important;
+}
