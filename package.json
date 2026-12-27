@@ -1,6 +1,6 @@
 {
   "name": "@micoli/glb-viewer",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Vite-powered viewer for the GLB models of a project, reloaded as soon as a model is written",
   "license": "MIT",
   "type": "module",
